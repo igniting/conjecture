@@ -268,6 +268,79 @@ html[data-theme="dark"] #theme .moon { display: block; }
   background: linear-gradient(to bottom, var(--rule), transparent);
 }
 
+/* ---------- prelude: the film ----------
+   A facade, not an iframe. Nothing is requested from YouTube until the
+   reader presses play, so the page still loads without calling out to
+   anyone — and readers who only came for the story never touch it. */
+
+.prelude { padding: 1rem 0 2.5rem; }
+
+.film {
+  margin: 0;
+}
+
+.film-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  text-decoration: none;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper-deep);
+  color: var(--ink-soft);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color .25s ease, color .25s ease;
+
+  /* mark and label read as one object in the centre */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+}
+.film-frame:hover,
+.film-frame:focus-visible { border-color: var(--accent); color: var(--accent); }
+.film-frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* the play mark echoes the circle on the cover */
+.film-mark {
+  width: 3.6rem; height: 3.6rem;
+  display: grid; place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  transition: transform .25s ease;
+}
+.film-frame:hover .film-mark { transform: scale(1.06); }
+.film-mark svg { width: 1.05rem; height: 1.05rem; margin-left: .18rem; }
+
+.film-label {
+  font-family: var(--sans);
+  font-size: .68rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.film iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+.film figcaption {
+  margin-top: .9rem;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: .7rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
 /* ---------- story ---------- */
 
 article { padding-bottom: 5rem; }
@@ -401,6 +474,24 @@ footer a { color: inherit; }
     </a>
   </div>
 </header>
+
+<section class="prelude wrap">
+  <figure class="film">
+    <!-- A real link first, so it still works with JavaScript off or the
+         script blocked; the script upgrades it to an inline player. -->
+    <a class="film-frame" href="https://youtu.be/eAHq2PIHWp8"
+       data-video="eAHq2PIHWp8" rel="noopener"
+       aria-label="Play the video — loads from YouTube">
+      <span class="film-mark">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 3.5 20.5 12 6 20.5z"/>
+        </svg>
+      </span>
+      <span class="film-label">Play</span>
+    </a>
+    <figcaption>Nothing is loaded from YouTube until you press play</figcaption>
+  </figure>
+</section>
 
 <article class="wrap">
 
@@ -690,6 +781,26 @@ footer a { color: inherit; }
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('conjecture-theme', next); } catch (e) {}
   });
+
+  /* --- film: swap the facade for the real player on demand --- */
+  var frame = document.querySelector('.film-frame');
+  if (frame) {
+    frame.addEventListener('click', function (e) {
+      e.preventDefault();
+      var id = frame.getAttribute('data-video');
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id +
+              '?autoplay=1&rel=0&modestbranding=1';
+      f.title = 'Video';
+      f.loading = 'lazy';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; ' +
+                'gyroscope; picture-in-picture; web-share';
+      f.allowFullscreen = true;
+      frame.replaceWith(f);
+      f.focus({ preventScroll: true });
+    });
+  }
 
   /* --- reading progress --- */
   var ticking = false;
