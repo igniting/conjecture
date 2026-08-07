@@ -294,12 +294,26 @@ html[data-theme="dark"] #theme .moon { display: block; }
   overflow: hidden;
   transition: border-color .25s ease, color .25s ease;
 
-  /* mark and label read as one object in the centre */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.1rem;
+  /* The poster and scrim are positioned out of flow, so the mark is the
+     only laid-out child and lands dead centre. */
+  display: grid;
+  place-items: center;
+}
+
+.film-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+
+/* keeps the mark legible over whatever frame the poster happens to be */
+.film-frame:has(.film-poster)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(42% 60% at 50% 50%,
+    rgba(10, 12, 13, .5) 0%, rgba(10, 12, 13, .22) 60%, rgba(10, 12, 13, .1) 100%);
 }
 .film-frame:hover,
 .film-frame:focus-visible { border-color: var(--accent); color: var(--accent); }
@@ -307,6 +321,7 @@ html[data-theme="dark"] #theme .moon { display: block; }
 
 /* the play mark echoes the circle on the cover */
 .film-mark {
+  position: relative;   /* above the scrim */
   width: 3.6rem; height: 3.6rem;
   display: grid; place-items: center;
   border: 1px solid currentColor;
@@ -316,11 +331,14 @@ html[data-theme="dark"] #theme .moon { display: block; }
 .film-frame:hover .film-mark { transform: scale(1.06); }
 .film-mark svg { width: 1.05rem; height: 1.05rem; margin-left: .18rem; }
 
-.film-label {
-  font-family: var(--sans);
-  font-size: .68rem;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+/* over a poster the mark needs its own contrast, in either theme */
+.film-frame:has(.film-poster) .film-mark {
+  border-color: rgba(255, 255, 255, .92);
+  color: #fff;
+  background: rgba(10, 12, 13, .44);
+  box-shadow: 0 2px 18px rgba(10, 12, 13, .35);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
 .film iframe {
@@ -472,12 +490,18 @@ footer a { color: inherit; }
     <a class="film-frame" href="https://youtu.be/eAHq2PIHWp8"
        data-video="eAHq2PIHWp8" rel="noopener"
        aria-label="Play the video">
+      <!-- Poster comes from YouTube's thumbnail server. maxresdefault only
+           exists for videos sourced above 720p, so fall back to mqdefault
+           (the other 16:9 size, always present) and then to nothing — the
+           panel reads fine bare. Inline so it survives a blocked script. -->
+      <img class="film-poster" alt="" loading="lazy" decoding="async"
+           src="https://i.ytimg.com/vi/eAHq2PIHWp8/maxresdefault.jpg"
+           onerror="if(this.dataset.fb){this.remove()}else{this.dataset.fb=1;this.src='https://i.ytimg.com/vi/eAHq2PIHWp8/mqdefault.jpg'}">
       <span class="film-mark">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M6 3.5 20.5 12 6 20.5z"/>
         </svg>
       </span>
-      <span class="film-label">Play</span>
     </a>
   </figure>
 </section>
@@ -778,8 +802,12 @@ footer a { color: inherit; }
       e.preventDefault();
       var id = frame.getAttribute('data-video');
       var f = document.createElement('iframe');
+      /* rel=0 keeps the end screen to this channel, iv_load_policy=3 drops
+         annotations, color=white loses the red progress bar. YouTube has
+         retired showinfo and gutted modestbranding, so the title and
+         channel overlay cannot be turned off from here. */
       f.src = 'https://www.youtube-nocookie.com/embed/' + id +
-              '?autoplay=1&rel=0&modestbranding=1';
+              '?autoplay=1&rel=0&iv_load_policy=3&playsinline=1&color=white&modestbranding=1';
       f.title = 'Video';
       f.loading = 'lazy';
       f.referrerPolicy = 'strict-origin-when-cross-origin';
