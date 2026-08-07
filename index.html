@@ -14,6 +14,8 @@
 <meta name="twitter:title" content="Conjecture">
 <meta name="twitter:description" content="At 11:47 on a Thursday night in November, Vasudev Rao gave four years of his life to a machine, out of irritation, expecting nothing.">
 
+<link rel="preload" href="fonts/literata-latin-roman.woff2" as="font" type="font/woff2" crossorigin>
+
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9711;</text></svg>">
 
 <script>
@@ -35,9 +37,34 @@
    Light mode: warm paper. Dark mode: a blackboard, chalk on slate.
    --------------------------------------------------------------- */
 
+/* Literata — SIL Open Font License 1.1, see fonts/OFL.txt. Latin subset,
+   variable across weight and optical size, served from this origin so the
+   page still makes no third-party requests. */
+@font-face {
+  font-family: Literata;
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/literata-latin-roman.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Literata;
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/literata-latin-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
-           Charter, "Bitstream Charter", Georgia, "Times New Roman", serif;
+  --serif: Literata, "Iowan Old Style", "Palatino Linotype", Palatino,
+           "Book Antiqua", Charter, "Bitstream Charter", Georgia,
+           "Times New Roman", serif;
   --sans:  ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
            Roboto, "Helvetica Neue", Arial, sans-serif;
 
@@ -48,7 +75,9 @@
   --ink-faint:  #8b8378;
   --accent:     #2f5d4f;
   --rule:       #ded7c9;
-  --measure:    34rem;
+  /* Literata sets wider than the old system stack; 34rem dropped lines to
+     ~49 characters. 40rem puts them back at ~59 average, 70 at the widest. */
+  --measure:    40rem;
 }
 
 html[data-theme="dark"] {
@@ -90,7 +119,7 @@ body {
   color: var(--ink);
   font-family: var(--serif);
   font-size: 1.1875rem;
-  line-height: 1.72;
+  line-height: 1.75;
   font-kerning: normal;
   font-variant-ligatures: common-ligatures;
   text-rendering: optimizeLegibility;
@@ -199,7 +228,9 @@ html[data-theme="dark"] #theme .moon { display: block; }
 }
 
 .epigraph {
-  margin: 0;
+  /* margin-inline must be auto, not 0: this box is narrower than the column
+     it sits in, so without it the quote hangs left of everything else. */
+  margin: 0 auto;
   max-width: 24rem;
 }
 .epigraph p {

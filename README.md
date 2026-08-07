@@ -10,15 +10,18 @@ A short story, published as a single self-contained web page.
 
 | File | |
 |---|---|
-| `index.html` | The whole site — story, styles, and scripts in one file. No build step, no dependencies, no external requests. |
+| `index.html` | The whole site — story, styles, and scripts in one file. No build step, no dependencies, no third-party requests. |
+| `fonts/` | Literata, latin subset, roman and italic. Self-hosted, so the page still calls out to nobody. `OFL.txt` is the licence. |
 | `.github/workflows/deploy.yml` | Publishes the site to GitHub Pages on every push to `main`. |
 | `.nojekyll` | Belt and braces. The Actions deploy never runs Jekyll, but this keeps the files serving as-is if the site is ever published straight from a branch instead. |
 
 ## Design notes
 
-- **Typography first.** A ~34rem measure, an old-style serif stack that resolves to
-  Iowan Old Style, Palatino, Charter, or Georgia depending on the reader's machine,
-  and drop caps opening each of the ten sections.
+- **Typography first.** Literata — a variable serif drawn for long-form reading on
+  screen — at a 40rem measure, which puts lines at ~59 characters on average and 70
+  at the widest. Drop caps open each of the ten sections. The font is self-hosted
+  and preloaded; if it fails, the page falls back to Iowan Old Style, Palatino,
+  Charter, or Georgia depending on the reader's machine.
 - **Two rooms.** Light mode is warm paper. Dark mode is a blackboard — chalk-green
   accents on slate. The page follows the system setting and remembers a manual
   override in `localStorage`; the theme is applied before first paint, so there is
