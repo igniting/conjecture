@@ -802,12 +802,13 @@ footer a { color: inherit; }
       e.preventDefault();
       var id = frame.getAttribute('data-video');
       var f = document.createElement('iframe');
-      /* rel=0 keeps the end screen to this channel, iv_load_policy=3 drops
-         annotations, color=white loses the red progress bar. YouTube has
-         retired showinfo and gutted modestbranding, so the title and
-         channel overlay cannot be turned off from here. */
+      /* controls=0 takes the control bar and most of the surrounding chrome
+         with it; clicking the player and the keyboard still play and pause.
+         rel=0 keeps the end screen to this channel and iv_load_policy=3
+         drops annotations. YouTube retired showinfo and gutted
+         modestbranding, so the title overlay is not ours to remove. */
       f.src = 'https://www.youtube-nocookie.com/embed/' + id +
-              '?autoplay=1&rel=0&iv_load_policy=3&playsinline=1&color=white&modestbranding=1';
+              '?autoplay=1&controls=0&rel=0&iv_load_policy=3&playsinline=1&modestbranding=1';
       f.title = 'Video';
       f.loading = 'lazy';
       f.referrerPolicy = 'strict-origin-when-cross-origin';
