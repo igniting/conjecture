@@ -11,7 +11,8 @@ A short story, published as a single self-contained web page.
 | File | |
 |---|---|
 | `index.html` | The whole site — story, styles, and scripts in one file. No build step, no dependencies, no external requests. |
-| `.nojekyll` | Tells GitHub Pages to serve the files as-is rather than running them through Jekyll. |
+| `.github/workflows/deploy.yml` | Publishes the site to GitHub Pages on every push to `main`. |
+| `.nojekyll` | Belt and braces. The Actions deploy never runs Jekyll, but this keeps the files serving as-is if the site is ever published straight from a branch instead. |
 
 ## Design notes
 
@@ -30,8 +31,14 @@ A short story, published as a single self-contained web page.
 
 ## Publishing
 
-The page is static, so **Settings → Pages → Deploy from a branch** is all it needs:
-pick this branch and the `/ (root)` folder. GitHub serves it within a minute or two.
+Every push to `main` triggers `.github/workflows/deploy.yml`, which uploads the
+repository as a Pages artifact and deploys it. There is no build step to wait on;
+a deploy takes well under a minute.
+
+The workflow passes `enablement: true` to `actions/configure-pages`, so it turns
+Pages on by itself the first time it runs. The only setting it cannot change for
+you is the source: **Settings → Pages → Build and deployment → Source** must read
+**GitHub Actions** rather than *Deploy from a branch*.
 
 To read it locally:
 
