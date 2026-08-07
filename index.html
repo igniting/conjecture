@@ -268,87 +268,6 @@ html[data-theme="dark"] #theme .moon { display: block; }
   background: linear-gradient(to bottom, var(--rule), transparent);
 }
 
-/* ---------- prelude: the film ----------
-   A facade, not an iframe. Nothing is requested from YouTube until the
-   reader presses play, so the page still loads without calling out to
-   anyone — and readers who only came for the story never touch it. */
-
-.prelude { padding: 1rem 0 2.5rem; }
-
-.film {
-  margin: 0;
-}
-
-.film-frame {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  padding: 0;
-  text-decoration: none;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--paper-deep);
-  color: var(--ink-soft);
-  cursor: pointer;
-  overflow: hidden;
-  transition: border-color .25s ease, color .25s ease;
-
-  /* The poster and scrim are positioned out of flow, so the mark is the
-     only laid-out child and lands dead centre. */
-  display: grid;
-  place-items: center;
-}
-
-.film-poster {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
-  object-fit: cover;
-}
-
-/* keeps the mark legible over whatever frame the poster happens to be */
-.film-frame:has(.film-poster)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(42% 60% at 50% 50%,
-    rgba(10, 12, 13, .5) 0%, rgba(10, 12, 13, .22) 60%, rgba(10, 12, 13, .1) 100%);
-}
-.film-frame:hover,
-.film-frame:focus-visible { border-color: var(--accent); color: var(--accent); }
-.film-frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-/* the play mark echoes the circle on the cover */
-.film-mark {
-  position: relative;   /* above the scrim */
-  width: 3.6rem; height: 3.6rem;
-  display: grid; place-items: center;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  transition: transform .25s ease;
-}
-.film-frame:hover .film-mark { transform: scale(1.06); }
-.film-mark svg { width: 1.05rem; height: 1.05rem; margin-left: .18rem; }
-
-/* over a poster the mark needs its own contrast, in either theme */
-.film-frame:has(.film-poster) .film-mark {
-  border-color: rgba(255, 255, 255, .92);
-  color: #fff;
-  background: rgba(10, 12, 13, .44);
-  box-shadow: 0 2px 18px rgba(10, 12, 13, .35);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-}
-
-.film iframe {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-}
-
 /* ---------- story ---------- */
 
 article { padding-bottom: 5rem; }
@@ -482,29 +401,6 @@ footer a { color: inherit; }
     </a>
   </div>
 </header>
-
-<section class="prelude wrap">
-  <figure class="film">
-    <!-- A real link first, so it still works with JavaScript off or the
-         script blocked; the script upgrades it to an inline player. -->
-    <a class="film-frame" href="https://youtu.be/eAHq2PIHWp8"
-       data-video="eAHq2PIHWp8" rel="noopener"
-       aria-label="Play the video">
-      <!-- Poster comes from YouTube's thumbnail server. maxresdefault only
-           exists for videos sourced above 720p, so fall back to mqdefault
-           (the other 16:9 size, always present) and then to nothing — the
-           panel reads fine bare. Inline so it survives a blocked script. -->
-      <img class="film-poster" alt="" loading="lazy" decoding="async"
-           src="https://i.ytimg.com/vi/eAHq2PIHWp8/maxresdefault.jpg"
-           onerror="if(this.dataset.fb){this.remove()}else{this.dataset.fb=1;this.src='https://i.ytimg.com/vi/eAHq2PIHWp8/mqdefault.jpg'}">
-      <span class="film-mark">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M6 3.5 20.5 12 6 20.5z"/>
-        </svg>
-      </span>
-    </a>
-  </figure>
-</section>
 
 <article class="wrap">
 
@@ -794,31 +690,6 @@ footer a { color: inherit; }
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('conjecture-theme', next); } catch (e) {}
   });
-
-  /* --- film: swap the facade for the real player on demand --- */
-  var frame = document.querySelector('.film-frame');
-  if (frame) {
-    frame.addEventListener('click', function (e) {
-      e.preventDefault();
-      var id = frame.getAttribute('data-video');
-      var f = document.createElement('iframe');
-      /* controls=0 takes the control bar and most of the surrounding chrome
-         with it; clicking the player and the keyboard still play and pause.
-         rel=0 keeps the end screen to this channel and iv_load_policy=3
-         drops annotations. YouTube retired showinfo and gutted
-         modestbranding, so the title overlay is not ours to remove. */
-      f.src = 'https://www.youtube-nocookie.com/embed/' + id +
-              '?autoplay=1&controls=0&rel=0&iv_load_policy=3&playsinline=1&modestbranding=1';
-      f.title = 'Video';
-      f.loading = 'lazy';
-      f.referrerPolicy = 'strict-origin-when-cross-origin';
-      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; ' +
-                'gyroscope; picture-in-picture; web-share';
-      f.allowFullscreen = true;
-      frame.replaceWith(f);
-      f.focus({ preventScroll: true });
-    });
-  }
 
   /* --- reading progress --- */
   var ticking = false;
